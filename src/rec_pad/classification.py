@@ -17,6 +17,18 @@ from sklearn.metrics import (
 from rec_pad import features, io, helpers, plots
 
 
+def _per_class_accuracy(
+    cm: pd.DataFrame,
+    class_names: list
+) -> dict[str, float]:
+    sums = cm.sum(axis=1).to_numpy()
+    diag = np.diag(cm)
+    return {
+        class_name: diag[i]/sums[i] if sums[i] != 0 else 0.0
+        for i, class_name in enumerate(class_names)
+    }
+
+
 def _evaluate(
     specie: str,
     classifier_name: str,
@@ -41,6 +53,7 @@ def _evaluate(
     cm_df = pd.DataFrame(
         cm, index=[f"true_{l}" for l in labels], columns=[f"pred_{l}" for l in labels]
     )
+    class_acc = _per_class_accuracy(cm_df, labels)
     print("confusion matrix")
     print(cm_df)
     if out_dir is not None:
@@ -57,7 +70,8 @@ def _evaluate(
         "accuracy": acc,
         "f1_macro": f1_mac, 
         "f1_weighted": f1_wgt,
-        "roc_auc": roc_auc
+        "roc_auc": roc_auc,
+        "per_class_acc": class_acc
     }
 
 
