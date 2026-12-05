@@ -188,7 +188,7 @@ def run_all_models_species(
             io.save_data(data=df_train, path=out_dir/"data"/tag, file_name=f"train_{specie}")
             df_test = d["X_test"].copy()
             df_test[class_col] = d["y_test"]
-            io.save_data(data=df_train, path=out_dir/"data"/tag, file_name=f"test_{specie}")
+            io.save_data(data=df_test, path=out_dir/"data"/tag, file_name=f"test_{specie}")
             fold_scores = cross_val_score(
                 fitted, d["X_train"], d["y_train"],
                 cv=cv, scoring=scoring, n_jobs=-1
