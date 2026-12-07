@@ -63,7 +63,7 @@ def heatmap_model(
         out = f"{path}/feature_importance"
         io._make_dir(out)
         plt.savefig(f"{out}/{model}_{tag}.jpg", dpi=250)
-heatmap_model()
+# heatmap_model()
 
 # %%
 
