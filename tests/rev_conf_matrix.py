@@ -1,6 +1,8 @@
 # %%
 
 import pandas as pd
+from rec_pad.plots import plot_matrix
+import matplotlib.pyplot as plt
 
 # %%
 
@@ -92,6 +94,16 @@ def get_f1_score(
 
 # %%
 
+def get_accuracy(
+    cm: list[list[int]]
+) -> float:
+    tn, fp = cm[0]
+    fn, tp = cm[1]
+    total = tn+fp+fn+tp
+    return (tp+tn) /total if total else 0.0
+
+# %%
+
 def save_metrics(
     metrics: dict,
     filename: str="plek_metrics.csv"
@@ -102,6 +114,7 @@ def save_metrics(
             rows.append({
                 "species": specie,
                 "class": cls,
+                "global_accuracy": data["accuracy"],
                 "precision": data["precision"][cls],
                 "recall": data["recall"][cls],
                 "f1_score": data["f1_score"][cls],
@@ -113,27 +126,37 @@ def save_metrics(
 # %%
 
 if __name__ == '__main__':
+    out_dir = "../output/plek"
     plek_metrics = {}
     for specie in results.keys():
         cm = get_conf_matrix(results[specie], samples[specie])
+        acc = get_accuracy(cm)
         p = get_precision(cm)
         r = get_recall(cm)
         f1 = get_f1_score(p, r)
         plek_metrics[specie] = {
             "confusion_matrix": cm,
+            "accuracy": acc,
             "precision": p,
             "recall": r,
             "f1_score": f1
         }
-    save_metrics(plek_metrics, "../output/plek_metrics.csv")
+    save_metrics(plek_metrics, f"{out_dir}/plek_metrics.csv")
     for specie, metrics in plek_metrics.items():
         print(f"\n\n-- {specie} --")
         print("confusion matrix")
-        print(pd.DataFrame(
+        cm = pd.DataFrame(
             metrics["confusion_matrix"],
             index=["actual ncRNA", "actual mRNA"],
             columns=["predicted ncRNA", "predicted mRNA"]
-        ))
+        )
+        fig = plot_matrix(
+            cm.values, row_labels=["lncRNA", "mRNA"], col_labels=["lncRNA", "mRNA"], 
+            title=f"Confusion Matrix PLEK - {specie}")
+        plt.close(fig)
+        fig.savefig(f"{out_dir}/cm_{specie}.jpg")
+        print(cm)
+        print(f"\naccuracy: {plek_metrics[specie]["accuracy"]:.4f}")
         for metric in ["precision", "recall", "f1_score"]:
             print(f"\n{metric}")
             for cls, value in metrics[metric].items():
