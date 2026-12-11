@@ -29,7 +29,6 @@ def load_and_preprocess_data():
     print("loading and preprocessing data")
     data, species = io.load_species(path=PATH)
 
-
     # data basic infos
     # infos = stats.summarize_datasets(data=data, class_col=CLASS_COL)
     # print(infos)
@@ -131,7 +130,7 @@ def run_proba_analysis(data, species):
         event=event_1
     )
 
-# event 2
+    # event 2
     event_2 = "`T030C.0` < 400"
     helpers.print_proba_by_species(
         data=data,
@@ -310,8 +309,8 @@ def run_clustering(data, species):
 
 # %%
 
-def run_classification():
-    data, species = load_and_preprocess_data()
+def run_classification(data, species):
+    print("running classification")
     df_all = classification.run_all_models_species(
             data=data, species=species, class_col=CLASS_COL,
             out_dir=Path(PATH_OUTPUT)/"classification", scoring="f1_weighted", 
@@ -329,43 +328,55 @@ def run_classification():
         out_dir=Path(PATH_OUTPUT)/"classification", scoring="f1_weighted", 
         test_size=0.2, cv=10, seed=23, tag="selected"
     )
-
-    df_selected.to_csv(PATH_OUTPUT/"classification/selected.csv", index=False)
+    
+    df_selected.to_csv(PATH_OUTPUT/"classification/df_selected.csv", index=False)
     df_all.to_csv(PATH_OUTPUT/"classification/df_all.csv", index=False)
 
-run_classification()
 
 # %%
 
+TASKS = ["eda", "proba", "clustering", "classification"]
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Task to run")
     parser.add_argument(
         "--task",
+        nargs="+",
         type=str,
-        choices=["all", "eda", "proba", "cluster"],
-        default="cluster",
-        help="which part of pipeline to run (default: cluster)"
+        choices=TASKS + ["all"],
+        default="classification",
+        metavar="TASK",
+        help=(
+            "one or more pipelines stages to run."
+            f"choices: {", ".join(TASKS+["all"])}."
+            "pass 'all' to run every stage."
+            "the default is 'classification'."
+            "example: --task eda proba classification"
+        )
     )
-
     args = parser.parse_args()
+    tasks = set(args.task)
+    run_all = "all" in tasks
+    data_full, species = load_and_preprocess_data()
 
-    data, species = load_and_preprocess_data()
-
-    if args.task in ["all", "eda"]:
-        run_pre_selection_plots(data=data, species=species)
-    data, votes = features.select_features(
-        data,     
-        threshold=0.8,
-        class_col=CLASS_COL,
-        min_votes=len(data)-1,
-        return_votes=True
-    )
+    if run_all or "eda" in tasks:
+        run_pre_selection_plots(data_full, species=species)
+    needs_selection = run_all or any(t in tasks for t in ("eda", "proba", "cluster"))
+    if needs_selection:
+        data_sel, votes = features.select_features(
+            data_full,     
+            threshold=0.8,
+            class_col=CLASS_COL,
+            min_votes=len(data_full)-1,
+            return_votes=True
+        )
     # print(f"votes:\n{votes}")
 
-    if args.task in ["all", "eda"]:
-        run_post_selection_plots(data=data, species=species)
-    if args.task in ["all", "proba"]:
-        run_proba_analysis(data=data, species=species)
-    if args.task in ["all", "cluster"]:
-        run_clustering(data=data, species=species)
+    if run_all or "eda" in tasks:
+        run_post_selection_plots(data_sel, species=species)
+    if run_all or "proba" in tasks:
+        run_proba_analysis(data_sel, species=species)
+    if run_all or "clustering":
+        run_clustering(data_sel, species=species)
+    if run_all or "classification":
+        run_classification(data_full, species=species)
 
