@@ -47,18 +47,42 @@ For Windows:
 
 ## Running the project
 
-Run the full pipeline on the bundled sample data:
+The CLI entry point is `src/rec_pad/main.py`. The `--task` flag accepts one or more stages names.
+
+### Available tasks
+- `eda`: exploratory data analysis, with correlation heatmaps (raw) + violin / pair / parallel-coords plots (post-selection).
+- `proba`: probability analysis, with priors, events, unions, intersections, conditionals, class-conditional PDFs and posteriors.
+- `clustering`: clustering, hierarchical (euclidean + correlation), k-means (and elbow method).
+- `classification`: classification, evaluates all models on the full and the selected feature set.
+- `all`: shorthand for `eda proba clustering classification`
+
+Default when no `--task` is passed: `classification`.
+
+### Examples
+
+Run the full pipeline:
 ```bash
 uv run src/rec_pad/main.py --task all
 ```
 
-Run only exploratory data analisys:
+Run only exploratory data analysis:
 ```bash
 uv run src/rec_pad/main.py --task eda
 ```
 
-Show CLI help:
+Run EDA and probability analysis in one shot:
+```bash
+uv run src/rec_pad/main.py --task eda proba
+```
+
+Run clustering and classification:
+```bash
+uv run src/rec_pad/main.py --task cluster classification
+```
+
+### CLI help
+
 ```bash
 uv run src/rec_pad/main.py --help
 ```
-Options available: all, eda, proba, cluster
+Options available: all, eda, proba, clustering, classification
