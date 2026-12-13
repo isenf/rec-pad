@@ -1,5 +1,9 @@
 # Pattern Recognition
 
+[![Python](https://img.shields.io/badge/python-3.14%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
+[![uv](https://img.shields.io/badge/uv-package%20manager-261230?logo=astral&logoColor=white)](https://github.com/astral-sh/uv)
+[![wakatime](https://wakatime.com/badge/user/80534b34-ed1e-4b71-9af1-e2de960ccc58/project/cf842eab-ae70-4648-ace3-89a2490b725c.svg)](https://wakatime.com/badge/user/80534b34-ed1e-4b71-9af1-e2de960ccc58/project/cf842eab-ae70-4648-ace3-89a2490b725c)
+
 ## Prerequisites
 
 Before you begin, make sure you have `uv` installed. `uv` will automatically download and manage the correct Python version of this project.
