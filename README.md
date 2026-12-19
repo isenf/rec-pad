@@ -51,7 +51,7 @@ For Windows:
 
 ## Running the project
 
-The CLI entry point is `src/rec_pad/main.py`. The `--task` flag accepts one or more stages names.
+The CLI entry point is `src/rec_pad/main.py`. The `--task` flag accepts one or more stage names.
 
 ### Available tasks
 - `eda`: exploratory data analysis, with correlation heatmaps (raw) + violin / pair / parallel-coords plots (post-selection).
@@ -81,7 +81,7 @@ uv run src/rec_pad/main.py --task eda proba
 
 Run clustering and classification:
 ```bash
-uv run src/rec_pad/main.py --task cluster classification
+uv run src/rec_pad/main.py --task clustering classification
 ```
 
 ### CLI help
